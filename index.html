@@ -1,0 +1,148 @@
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+<meta charset="UTF-8">
+<title>Filo AI Panel</title>
+<style>
+body {
+  font-family: Arial;
+  background:#0f172a;
+  color:white;
+  padding:20px;
+}
+h1 { color:#38bdf8; }
+
+.container {
+  display:grid;
+  grid-template-columns: repeat(auto-fit, minmax(250px,1fr));
+  gap:15px;
+}
+
+.card {
+  background:#1e293b;
+  padding:15px;
+  border-radius:10px;
+  box-shadow:0 0 10px rgba(0,0,0,0.5);
+}
+
+input, button {
+  padding:10px;
+  margin:5px 0;
+  border:none;
+  border-radius:5px;
+}
+
+button {
+  background:#38bdf8;
+  color:black;
+  cursor:pointer;
+}
+
+.alert {
+  color:#f87171;
+  font-weight:bold;
+}
+.ok {
+  color:#4ade80;
+}
+</style>
+</head>
+
+<body>
+
+<h1>🚀 Filo AI Yönetim Paneli</h1>
+
+<h3>Yeni Motor Ekle</h3>
+<input id="plate" placeholder="Plaka">
+<input id="km" placeholder="KM" type="number">
+<button onclick="addVehicle()">Ekle</button>
+
+<h3>Motorlar</h3>
+<div class="container" id="list"></div>
+
+<script>
+let vehicles = JSON.parse(localStorage.getItem("vehicles")) || [];
+
+function save() {
+  localStorage.setItem("vehicles", JSON.stringify(vehicles));
+}
+
+function addVehicle() {
+  const plate = document.getElementById("plate").value;
+  const km = parseInt(document.getElementById("km").value);
+
+  if (!plate || !km) return alert("Eksik bilgi");
+
+  vehicles.push({
+    plate,
+    km,
+    status: "Aktif"
+  });
+
+  save();
+  render();
+}
+
+function deleteVehicle(index) {
+  vehicles.splice(index,1);
+  save();
+  render();
+}
+
+function updateKM(index) {
+  let newKM = prompt("Yeni KM gir:");
+  if (!newKM) return;
+
+  vehicles[index].km = parseInt(newKM);
+  save();
+  render();
+}
+
+function analyze(vehicle) {
+  let risk = "Düşük";
+  let msg = "Sorun yok";
+
+  if (vehicle.km > 1800) {
+    risk = "Orta";
+    msg = "Yaklaşan bakım";
+  }
+
+  if (vehicle.km >= 2000) {
+    risk = "Yüksek";
+    msg = "ACİL BAKIM!";
+  }
+
+  return { risk, msg };
+}
+
+function render() {
+  const list = document.getElementById("list");
+  list.innerHTML = "";
+
+  vehicles.forEach((v, i) => {
+    const a = analyze(v);
+
+    const div = document.createElement("div");
+    div.className = "card";
+
+    div.innerHTML = `
+      <h2>${v.plate}</h2>
+      <p>KM: ${v.km}</p>
+      <p>Durum: ${v.status}</p>
+      <p class="${a.risk === 'Yüksek' ? 'alert' : 'ok'}">
+        ${a.msg}
+      </p>
+
+      <button onclick="updateKM(${i})">KM Güncelle</button>
+      <button onclick="deleteVehicle(${i})">Sil</button>
+    `;
+
+    list.appendChild(div);
+  });
+}
+
+render();
+</script>
+
+</body>
+</html>
